@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Petualangan Hijaiyah Ceria</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --pastel-blue: #AEE1F9;
+      --pastel-pink: #FFB6C1;
+      --pastel-yellow: #FFFACD;
+      --pastel-green: #B0E57C;
+      --pastel-purple: #D7BDE2;
+      --btn-shadow: 0 8px 0 rgba(0,0,0,0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, var(--pastel-blue), #e0f7fa);
+      height: 100vh;
+      overflow: hidden;
+      color: #333;
+    }
+
+    /* Animasi Latar Belakang */
+    .bg-animation {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .cloud {
+      position: absolute;
+      font-size: 100px;
+      animation: floatCloud linear infinite;
+      opacity: 0.8;
+    }
+    .star {
+      position: absolute;
+      font-size: 30px;
+      animation: twinkle 2s infinite alternate;
+    }
+    @keyframes floatCloud {
+      0% { left: -20%; }
+      100% { left: 110%; }
+    }
+    @keyframes twinkle {
+      0% { transform: scale(1); opacity: 0.5; }
+      100% { transform: scale(1.3); opacity: 1; }
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .screen {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .screen.active {
+      display: flex;
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .title-text {
+      font-size: 42px;
+      text-align: center;
+      color: #FF6B6B;
+      text-shadow: 3px 3px 0 #FFF, 5px 5px 0 rgba(0,0,0,0.1);
+      margin: 10px 0;
+      line-height: 1.2;
+    }
+    .mosque-icon { font-size: 90px; margin-bottom: -10px; animation: bounce 3s infinite; }
+    .mascots { font-size: 70px; margin-bottom: 20px; }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Tombol Jumbo */
+    .btn {
+      font-family: inherit;
+      font-size: 26px;
+      font-weight: 900;
+      padding: 16px 36px;
+      margin: 12px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: var(--btn-shadow);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .btn:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.1);
+    }
+    .btn-primary { background-color: #FF9F43; color: white; border: 4px solid #FFF; }
+    .btn-secondary { background-color: var(--pastel-green); color: #2E86C1; border: 4px solid #FFF; }
+    
+    .btn-back {
+      position: absolute;
+      top: 20px; left: 20px;
+      background: white; border: none; border-radius: 20px;
+      padding: 12px 24px; font-weight: bold; font-size: 18px;
+      box-shadow: 0 4px 0 #ccc; cursor: pointer;
+      z-index: 20;
+    }
+
+    .grid-menu {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      width: 100%;
+      max-width: 500px;
+    }
+    .btn-game { font-size: 20px; background-color: #FFF; border: 4px solid var(--pastel-blue); }
+    .locked { opacity: 0.6; filter: grayscale(80%); cursor: not-allowed; }
+
+    /* Grid Level */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 550px;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 20px;
+    }
+    .btn-level {
+      background: white; color: #FF6B6B; font-size: 26px;
+      font-weight: 900; border-radius: 18px; border: 3px solid #FF6B6B;
+      padding: 12px; text-align: center; box-shadow: 0 6px 0 #FF6B6B;
+      cursor: pointer; transition: all 0.1s;
+    }
+    .btn-level:active { transform: translateY(5px); box-shadow: 0 1px 0 #FF6B6B; }
+
+    /* HUD Arena Game */
+    .game-header {
+      position: absolute; top: 0; left: 0; width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      align-items: center;
+      padding: 10px 20px; background: rgba(255,255,255,0.9);
+      border-bottom: 4px solid white; z-index: 10;
+    }
+    .hud-target { font-size: 22px; font-weight: bold; color: #333; display: flex; align-items: center; justify-content: center; gap:6px; }
+    .target-box { font-size: 38px; color: #E74C3C; font-weight: 900; background: #FFF; padding: 2px 14px; border-radius: 12px; border: 2px dashed #FF6B6B; display: inline-block; cursor: pointer; }
+    .hud-stats { font-size: 22px; font-weight: bold; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .hud-badges { display: flex; gap: 8px; }
+    .timer-badge { color: #E74C3C; background: #FFD2D2; padding: 4px 10px; border-radius: 10px; }
+    .score-badge { color: #27AE60; background: #D4EFDF; padding: 4px 10px; border-radius: 10px; }
+    .lives-badge { font-size: 20px; letter-spacing: 2px; }
+    .btn-sm { font-size: 16px; padding: 8px 16px; border-radius: 12px; border: none; background: #FFF; box-shadow: 0 4px 0 #ccc; font-weight: bold; cursor: pointer; width: fit-content;}
+
+    #game-area {
+      position: absolute; top: 95px; bottom: 0; left: 0; right: 0;
+      overflow: hidden; width: 100%;
+    }
+
+    /* Balon Terbang */
+    .balloon {
+      position: absolute;
+      width: 95px; height: 115px;
+      background: var(--pastel-pink);
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 55px; font-weight: 900; color: white;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+      box-shadow: inset -10px -10px 0 rgba(0,0,0,0.1);
+      cursor: pointer;
+      animation: floatUp 4.5s linear forwards;
+    }
+    .balloon::after {
+      content: "▲"; position: absolute; bottom: -12px; font-size: 20px; color: inherit;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh); }
+      100% { transform: translateY(-160px); }
+    }
+
+    /* Popup Hasil Akhir */
+    .popup {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5); z-index: 100;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .popup.hidden { display: none; }
+    .popup-content {
+      background: white; padding: 35px; border-radius: 35px;
+      text-align: center; border: 6px solid #FF9F43;
+      max-width: 90%; width: 420px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .popup h2 { font-size: 42px; color: #FF6B6B; margin: 0 0 10px 0; }
+    #result-msg { font-size: 24px; font-weight: bold; margin-bottom: 20px; color: #333; }
+    .star-reward { font-size: 50px; margin: 15px 0; animation: pulse 1s infinite alternate; }
+    .popup-buttons { display: flex; flex-direction: column; gap: 5px; align-items: center; }
+    .popup-buttons .btn { width: 85%; margin: 6px 0; }
+
+    @keyframes popIn {
+      from { transform: scale(0.6); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.15); }
+    }
+
+    /* Partikel Balon */
+    .particle {
+      position: absolute; width: 14px; height: 14px; border-radius: 50%;
+      pointer-events: none; animation: popParticle 0.5s ease-out forwards;
+    }
+    @keyframes popParticle {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Latar Belakang -->
+  <div class="bg-animation">
+    <div class="cloud" style="top: 8%; animation-duration: 22s;">☁️</div>
+    <div class="cloud" style="top: 25%; font-size: 80px; animation-duration: 32s;">☁️</div>
+    <div class="cloud" style="top: 55%; animation-duration: 18s;">☁️</div>
+    <div class="star" style="top: 12%; left: 15%;">⭐</div>
+    <div class="star" style="top: 22%; left: 85%;">⭐</div>
+  </div>
+
+  <div id="app">
+    <!-- MENU UTAMA -->
+    <div id="screen-main" class="screen active">
+      <div class="mosque-icon">🕌</div>
+      <h1 class="title-text">PETUALANGAN<br>HIJAIYAH CERIA</h1>
+      <div class="mascots">🐰 🐱</div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" onclick="showScreen('screen-modes')">Mulai Bermain</button>
+        <button class="btn btn-secondary" onclick="toggleMusic()">Musik <span id="music-status">ON</span></button>
+      </div>
+    </div>
+
+    <!-- PILIH MODE GAME -->
+    <div id="screen-modes" class="screen">
+      <button class="btn-back" onclick="showScreen('screen-main')">🏠 Beranda</button>
+      <h2 class="title-text" style="font-size: 34px;">Pilih Permainan</h2>
+      <div class="grid-menu">
+        <button class="btn btn-game" onclick="selectMode(1)">🎈 Pecah Balon</button>
+        <button class="btn btn-game locked" onclick="playLockedSound()">🎴 Memory Card</button>
+        <button class="btn btn-game locked" onclick="playLockedSound()">🧩 Labirin</button>
+        <button class="btn btn-game locked" onclick="playLockedSound()">👆 Drag & Drop</button>
+        <button class="btn btn-game locked" onclick="playLockedSound()">⭐ Tangkap Bintang</button>
+        <button class="btn btn-game locked" onclick="playLockedSound()">🎧 Tebak Suara</button>
+      </div>
+    </div>
+
+    <!-- PILIH LEVEL (SEMUA TERBUKA) -->
+    <div id="screen-levels" class="screen">
+      <button class="btn-back" onclick="showScreen('screen-modes')">🔙 Kembali</button>
+      <h2 class="title-text" style="font-size: 34px;">Pilih Level</h2>
+      <div class="level-grid" id="level-container"></div>
+    </div>
+
+    <!-- ARENA BERMAIN -->
+    <div id="screen-game" class="screen">
+      <div class="game-header">
+        <button class="btn-sm" onclick="exitGame()">⏸️ Keluar</button>
+        <div class="hud-target">
+          Cari: <span id="target-box-area"></span>
+        </div>
+        <div class="hud-stats">
+          <div class="hud-badges">
+            <span class="timer-badge">⏱️ <span id="timer-val">30</span>s</span>
+            <span class="score-badge">🎈 <span id="score-val">0</span></span>
+          </div>
+          <div class="lives-badge" id="lives-val">❤️❤️❤️</div>
+        </div>
+      </div>
+      <div id="game-area"></div>
+    </div>
+
+    <!-- POPUP HASIL SKOR AKHIR -->
+    <div id="popup-result" class="popup hidden">
+      <div class="popup-content">
+        <h2 id="result-title">Waktu Habis!</h2>
+        <div class="star-reward" id="star-icons">⭐⭐⭐</div>
+        <div id="result-msg">MasyaAllah! Kamu dapat skor: 0</div>
+        <div class="popup-buttons">
+          <button class="btn btn-primary" onclick="nextLevel()" id="btn-next">Level Berikutnya ➡️</button>
+          <button class="btn btn-secondary" onclick="retryLevel()">🔄 Main Lagi</button>
+          <button class="btn btn-secondary" onclick="exitGame()">🏠 Pilih Level</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- DATABASE FULL HIJAIYAH (28 HURUF TIDAK BERULANG) ---
+    const hijaiyah = ['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
+
+    let saveGame = { music: true };
+    let currentLevel = 1;
+    let balloonSpawner = null;
+    let countdownTimer = null;
+
+    let gameState = {
+      score: 0,
+      timeLeft: 30,
+      lives: 3,
+      targets: []
+    };
+
+    // --- AUDIO GENERATOR AUDIO SYNTH ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type, duration, slideTo = 0) {
+      if(!saveGame.music) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        if (slideTo > 0) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start();
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    function playPopSound() { playTone(180, 'sine', 0.06, 800); }
+    function playWrongSound() { playTone(280, 'sawtooth', 0.2, 70); }
+    function playClickSound() { playTone(450, 'sine', 0.06); }
+    function playLockedSound() { playTone(220, 'triangle', 0.15); alert('MasyaAllah! Mode seru ini akan segera hadir ya sayang!'); }
+    
+    function playGameOverSound(isWin) { 
+      if (isWin) {
+        playTone(523, 'triangle', 0.1);
+        setTimeout(() => playTone(659, 'triangle', 0.1), 100);
+        setTimeout(() => playTone(784, 'triangle', 0.1), 200);
+        setTimeout(() => playTone(1046, 'square', 0.4), 300);
+      } else {
+        playTone(300, 'sawtooth', 0.2, 100);
+        setTimeout(() => playTone(200, 'sawtooth', 0.3, 50), 150);
+      }
+    }
+
+    function playTargetAudio(letter) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(letter);
+        msg.lang = 'ar-SA'; msg.rate = 0.55; msg.pitch = 1.3;
+        window.speechSynthesis.speak(msg);
+      }
+    }
+
+    // --- NAVIGASI LAYAR ---
+    function showScreen(id) {
+      playClickSound();
+      stopAllTimers();
+      document.getElementById('popup-result').classList.add('hidden');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function toggleMusic() {
+      saveGame.music = !saveGame.music;
+      document.getElementById('music-status').innerText = saveGame.music ? "ON" : "OFF";
+      playClickSound();
+    }
+
+    function exitGame() {
+      stopAllTimers();
+      showScreen('screen-levels');
+    }
+
+    function stopAllTimers() {
+      if (balloonSpawner) clearInterval(balloonSpawner);
+      if (countdownTimer) clearInterval(countdownTimer);
+      balloonSpawner = null; countdownTimer = null;
+      const gameArea = document.getElementById('game-area');
+      if (gameArea) gameArea.innerHTML = '';
+    }
+
+    // --- MENAMPILKAN LEVEL 1 SAMPAI 30 ---
+    function selectMode(modeId) {
+      const container = document.getElementById('level-container');
+      container.innerHTML = '';
+      
+      for(let i = 1; i <= 30; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'btn-level';
+        btn.innerText = i;
+        btn.onclick = () => startGame(i);
+        container.appendChild(btn);
+      }
+      showScreen('screen-levels');
+    }
+
+    // --- PEMBAGIAN DISTRIBUSI HURUF MUTLAK JELAS TANPA REPEAT ---
+    // Level 1 sampai 28 = Masing-masing mendapat 1 huruf tunggal secara urut (1-to-1)
+    // Level 29 = Mendapat gabungan huruf Lam & Mim
+    // Level 30 = Mendapat gabungan huruf Nun, Ha, Wau, Ya
+    function getTargetsForLevel(level) {
+      if (level <= 28) {
+        return [hijaiyah[level - 1]]; 
+      } else if (level === 29) {
+        return ['ل', 'م']; 
+      } else {
+        return ['ن', 'ه', 'و', 'ي']; 
+      }
+    }
+
+    // --- MULAI PERMAINAN ---
+    function startGame(level) {
+      stopAllTimers();
+      
+      currentLevel = level;
+      gameState.score = 0;
+      gameState.timeLeft = 30; 
+      gameState.lives = 3; // Reset nyawa jadi 3 lagi
+      
+      // Ambil target unik level tanpa berulang
+      gameState.targets = getTargetsForLevel(level);
+
+      // Render Target Box ke Layar HUD
+      const targetArea = document.getElementById('target-box-area');
+      targetArea.innerHTML = '';
+      gameState.targets.forEach(letter => {
+        const box = document.createElement('span');
+        box.className = 'target-box';
+        box.innerText = letter;
+        box.style.margin = "0 5px";
+        box.onclick = () => { playClickSound(); playTargetAudio(letter); };
+        targetArea.appendChild(box);
+      });
+
+      updateHUD();
+      document.getElementById('popup-result').classList.add('hidden');
+      
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-game').classList.add('active');
+      
+      // Bunyikan panduan audio awal
+      if(gameState.targets[0]) playTargetAudio(gameState.targets[0]);
+
+      // Spawner Balon & Pengurang Waktu
+      let spawnSpeed = Math.max(450, 1150 - (level * 20));
+      balloonSpawner = setInterval(spawnBalloon, spawnSpeed);
+      countdownTimer = setInterval(tickTimer, 1000);
+    }
+
+    function tickTimer() {
+      gameState.timeLeft--;
+      updateHUD();
+      if (gameState.timeLeft <= 0) {
+        endGame(true); // Selesai karena waktu habis (Menang/Selamat)
+      }
+    }
+
+    function spawnBalloon() {
+      const gameArea = document.getElementById('game-area');
+      if (!gameArea) return;
+      
+      const balloon = document.createElement('div');
+      balloon.className = 'balloon';
+      
+      const colors = ['#AEE1F9', '#FFB6C1', '#FFFACD', '#B0E57C', '#D7BDE2'];
+      balloon.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      balloon.style.left = Math.floor(Math.random() * 75 + 10) + '%';
+      
+      // Peluang kemunculan balon target
+      const isTarget = Math.random() < 0.45;
+      let chosenLetter = '';
+      
+      if (isTarget) {
+        chosenLetter = gameState.targets[Math.floor(Math.random() * gameState.targets.length)];
+      } else {
+        // Balon pengganggu diambil dari database luar target level saat ini
+        let filteredPool = hijaiyah.filter(l => !gameState.targets.includes(l));
+        chosenLetter = filteredPool[Math.floor(Math.random() * filteredPool.length)];
+      }
+      
+      balloon.innerText = chosenLetter;
+      
+      const handlePop = (e) => {
+        if(e) e.preventDefault();
+        checkClick(balloon, chosenLetter);
+      };
+      balloon.onmousedown = handlePop;
+      balloon.ontouchstart = handlePop;
+      
+      balloon.style.animationDuration = Math.max(2.0, 4.8 - (currentLevel * 0.07)) + 's';
+      gameArea.appendChild(balloon);
+      
+      setTimeout(() => { if (balloon.parentElement) balloon.remove(); }, 5000);
+    }
+
+    function checkClick(el, letter) {
+      if (!el.parentElement) return;
+      createParticles(el.offsetLeft + 45, el.offsetTop + 55);
+      el.remove();
+      
+      if (gameState.targets.includes(letter)) {
+        playPopSound();
+        gameState.score += 10;
+      } else {
+        playWrongSound();
+        gameState.score = Math.max(0, gameState.score - 5);
+        gameState.lives--; // NYAWA BERKURANG KALO SALAH TEKAN
+        
+        if (gameState.lives <= 0) {
+          endGame(false); // NYAWA HABIS = MATI/GAME OVER LANGSUNG
+        }
+      }
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('score-val').innerText = gameState.score;
+      document.getElementById('timer-val').innerText = gameState.timeLeft;
+      document.getElementById('lives-val').innerText = '❤️'.repeat(gameState.lives) + '💔'.repeat(3 - gameState.lives);
+    }
+
+    function createParticles(x, y) {
+      const area = document.getElementById('game-area');
+      if(!area) return;
+      for(let i=0; i<8; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = x + 'px'; p.style.top = y + 'px';
+        p.style.backgroundColor = ['#FF6B6B','#FFEC99','#8CE99A','#74C0FC','#D6336C'][Math.floor(Math.random()*5)];
+        const angle = Math.random() * Math.PI * 2;
+        p.style.setProperty('--dx', (Math.cos(angle) * 65) + 'px');
+        p.style.setProperty('--dy', (Math.sin(angle) * 65) + 'px');
+        area.appendChild(p);
+        setTimeout(() => p.remove(), 500);
+      }
+    }
+
+    // --- GAME OVER SCREEN HANDLER ---
+    function endGame(isTimeOut) {
+      stopAllTimers();
+      playGameOverSound(isTimeOut);
+      
+      let stars = "⭐";
+      let pujian = "Yaa! Coba Lagi!";
+      
+      if (!isTimeOut) {
+        // Kasus mati karena nyawa habis
+        pujian = "Wah, Nyawa Habis!";
+        stars = "💔";
+      } else {
+        // Kasus berhasil bertahan sampai waktu habis
+        if (gameState.score >= 80) {
+          stars = "⭐⭐⭐"; pujian = "MasyaAllah, Hebat!";
+        } else if (gameState.score >= 40) {
+          stars = "⭐⭐"; pujian = "Pintar Sekali!";
+        } else {
+          stars = "⭐"; pujian = "Bagus! Tingkatkan Lagi!";
+        }
+      }
+
+      document.getElementById('result-title').innerText = pujian;
+      document.getElementById('star-icons').innerText = stars;
+      document.getElementById('result-msg').innerText = "Total Skor Kamu: " + gameState.score;
+      
+      // Tombol lanjut hanya muncul kalau sukses bertahan hidup (isTimeOut = true)
+      document.getElementById('btn-next').style.display = (isTimeOut && currentLevel < 30) ? 'inline-block' : 'none';
+      document.getElementById('popup-result').classList.remove('hidden');
+    }
+
+    function nextLevel() {
+      if (currentLevel < 30) startGame(currentLevel + 1);
+      else exitGame();
+    }
+    
+    function retryLevel() {
+      startGame(currentLevel);
+    }
+
+    // Auto-load daftar menu level
+    selectMode(1);
+    showScreen('screen-main');
+  </script>
+</body>
+</html>
